@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NQ ORB Strategy - Professional Trading System v2.0</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .fix-notice {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #c3e6cb;
+            font-weight: 600;
+        }
+
+        .filter-notice {
+            text-align: center;
+            color: #e74c3c;
+            font-weight: 600;
+            margin: 10px 0;
+            padding: 10px;
+            background: #fef5e7;
+            border-radius: 8px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .alert.warning {
+            background: #fef5e7;
+            color: #7d6608;
+            border: 2px solid #f9e79f;
+        }
+
+        .alert.success {
+            background: #e8f6f3;
+            color: #0e6655;
+            border: 2px solid #a9dfbf;
+        }
+
+        .alert.error {
+            background: #fadbd8;
+            color: #922b21;
+            border: 2px solid #e6b0aa;
+        }
+
+        .alert.info {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 2px solid #90caf9;
+        }
+
+        .verification-panel {
+            background: #f0f8ff;
+            border: 2px solid #4169e1;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .verification-panel h3 {
+            color: #4169e1;
+            margin-bottom: 15px;
+        }
+
+        .verification-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        .verification-table th {
+            background: #4169e1;
+            color: white;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .verification-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .verification-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .check-pass {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .check-fail {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .test-results-panel {
+            background: #f8f9fa;
+            border: 2px solid #28a745;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .test-results-panel h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .test-result {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            background: white;
+            border: 1px solid #dee2e6;
+        }
+
+        .test-result.pass {
+            border-left: 4px solid #28a745;
+        }
+
+        .test-result.fail {
+            border-left: 4px solid #dc3545;
+        }
+
+        .test-name {
+            font-weight: 600;
+        }
+
+        .test-status {
+            font-weight: bold;
+        }
+
+        .test-status.pass {
+            color: #28a745;
+        }
+
+        .test-status.fail {
+            color: #dc3545;
+        }
+
+        .date-test-panel {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .date-test-panel h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .date-test-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .info-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #718096;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 18px;
+            color: #2d3748;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .panel {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-group label {
+            font-size: 11px;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        .control-group.disabled select {
+            background: #e2e8f0;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .metric {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .metric.primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .metric-sub {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+
+        .positive { color: #27ae60; font-weight: bold; }
+        .negative { color: #e74c3c; font-weight: bold; }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+
+        .results-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .results-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table thead {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .results-table th {
+            padding: 12px 8px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .results-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #f0f4f8;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .results-table tbody tr:hover {
+            background: #f7fafc;
+            cursor: pointer;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.loading {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .year-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .year-btn {
+            padding: 10px 20px;
+            border: 2px solid #1e3c72;
+            background: white;
+            color: #1e3c72;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .year-btn:hover {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .year-btn.active {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .debug-info {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .trade-details-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .trade-details-table th {
+            background: #2d3748;
+            color: white;
+            padding: 8px 5px;
+            text-align: left;
+            font-size: 11px;
+        }
+
+        .trade-details-table td {
+            padding: 6px 5px;
+            border-bottom: 1px solid #e2e8f0;
+            font-family: monospace;
+        }
+
+        .trade-details-table tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        .trade-win { background: #d4edda !important; }
+        .trade-loss { background: #f8d7da !important; }
+
+        .entry-logic-note {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .entry-logic-note h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 NQ ORB Strategy - Professional Trading System <span class="version-badge">v2.0</span></h1>
+        <p class="subtitle">Complete, Accurate & Fully Tested ORB Breakout System</p>
+        
+        <div class="fix-notice">
+            ✅ <strong>VERSION 2.0 FEATURES:</strong>
+            <ul style="margin: 10px 0 0 20px;">
+                <li>Fixed ORB calculation (accurate high/low detection)</li>
+                <li>Entry on NEXT candle after breakout signal</li>
+                <li>Test any specific date's ORB calculation</li>
+                <li>Comprehensive test suite for all features</li>
+                <li>Chicago → NY time conversion verified</li>
+            </ul>
+        </div>
+
+        <div class="filter-notice">⚠️ Only showing strategies with 100+ trades for statistical significance</div>
+
+        <!-- File Upload Section -->
+        <div class="panel" style="background: #fff3cd; border: 2px solid #ffc107;">
+            <h3>📁 Upload Market Data (Required)</h3>
+            <input type="file" id="csvFile" accept=".csv" style="margin: 10px 0;">
+            <div id="fileStatus" style="margin-top: 10px; font-weight: 600;"></div>
+            <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                <strong>Expected CSV Format:</strong> Datetime, Open, High, Low, Close, Volume<br>
+                <strong>DateTime Format:</strong> YYYY-MM-DD HH:MM:SS (Chicago Time)<br>
+                <strong>Example:</strong> 2025-01-02 08:30:00, 21792.98, 21818.76, 21708.76, 21710.03, 1000<br>
+                <strong>Note:</strong> System automatically converts Chicago → NY time (+1 hour)
+            </div>
+        </div>
+
+        <!-- 1-Minute Data Upload Section -->
+        <div class="panel" style="background: #e3f2fd; border: 2px solid #2196f3;">
+            <h3>📊 Upload 1-Minute Data (Optional - For Verification)</h3>
+            <input type="file" id="csvFile1min" accept=".csv" style="margin: 10px 0;">
+            <div id="fileStatus1min" style="margin-top: 10px; font-weight: 600;"></div>
+            <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                <strong>Use for:</strong> Verification of trade entry prices with 1-minute precision<br>
+                <strong>Same format as above but with 1-minute intervals</strong>
+            </div>
+        </div>
+
+        <!-- Entry Logic Note -->
+        <div class="entry-logic-note">
+            <h4>📌 Entry Logic (FIXED)</h4>
+            <div style="font-size: 14px;">
+                <strong>Entry happens on NEXT candle after breakout:</strong><br>
+                • Bar N: Price breaks above/below ORB → Signal generated<br>
+                • Bar N+1: Entry executed at close of this bar<br>
+                • This ensures we don't "peek into the future" and trade realistically
+            </div>
+        </div>
+
+        <!-- Date-Specific ORB Testing -->
+        <div class="date-test-panel">
+            <h3>🔍 Test Specific Date ORB</h3>
+            <div class="date-test-controls">
+                <input type="date" id="testDate" style="padding: 10px; border: 1px solid #ffc107; border-radius: 6px;">
+                <button class="btn btn-warning" id="testDateBtn" disabled>Test This Date</button>
+                <span style="color: #666; font-size: 12px;">Select any date to verify its ORB calculation</span>
+            </div>
+            <div id="dateTestResults" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- Verification Panel (shows after data load) -->
+        <div id="verificationPanel" class="verification-panel" style="display: none;">
+            <h3>🔍 ORB Calculation Verification</h3>
+            <div id="verificationContent"></div>
+        </div>
+
+        <!-- System Tests Panel -->
+        <div id="testResultsPanel" class="test-results-panel" style="display: none;">
+            <h3>🧪 System Test Results</h3>
+            <div id="testResults"></div>
+            <div style="margin-top: 15px; text-align: center;">
+                <span id="testSummary" style="font-weight: bold; font-size: 16px;"></span>
+            </div>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <!-- Info Bar -->
+        <div class="info-bar">
+            <div class="info-item">
+                <div class="info-label">Contract</div>
+                <div class="info-value">NQ</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Point Value</div>
+                <div class="info-value">$20</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Contracts</div>
+                <div class="info-value">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Data Points</div>
+                <div class="info-value" id="dataPoints">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Test Period</div>
+                <div class="info-value" id="testPeriod">-</div>
+            </div>
+        </div>
+
+        <!-- Year Selection -->
+        <div class="panel">
+            <h3>Select Test Period</h3>
+            <div class="year-filters" id="yearFilters">
+                <button class="year-btn active" data-year="all">All Years</button>
+            </div>
+        </div>
+
+        <!-- Strategy Parameters -->
+        <div class="panel">
+            <h3>Strategy Parameters (Manual Testing)</h3>
+            <div class="controls">
+                <div class="control-group">
+                    <label>ORB Period (min)</label>
+                    <select id="orbPeriod">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="15" selected>15</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                        <option value="45">45</option>
+                        <option value="60">60</option>
+                        <option value="75">75</option>
+                        <option value="90">90</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Stop Loss Type</label>
+                    <select id="stopType">
+                        <option value="fixed">Fixed Points</option>
+                        <option value="orb">ORB High/Low</option>
+                    </select>
+                </div>
+                <div class="control-group" id="stopPointsGroup">
+                    <label>Stop Loss (points)</label>
+                    <select id="stopPoints">
+                        <option value="10">10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30" selected>30</option>
+                        <option value="40">40</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Take Profit (points)</label>
+                    <select id="targetPoints">
+                        <option value="10">10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30">30</option>
+                        <option value="40">40</option>
+                        <option value="50">50</option>
+                        <option value="60" selected>60</option>
+                        <option value="70">70</option>
+                        <option value="80">80</option>
+                        <option value="90">90</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Entry Delay (bars)</label>
+                    <select id="entryDelay">
+                        <option value="0" selected>Next Bar (1 bar delay)</option>
+                        <option value="1">2 bars delay</option>
+                        <option value="2">3 bars delay</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Entry Price Type</label>
+                    <select id="entryPriceType">
+                        <option value="open" selected>OPEN (Next Bar)</option>
+                        <option value="close">CLOSE (Next Bar)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Breakout Detection</label>
+                    <select id="breakoutType">
+                        <option value="close" selected>Close Price</option>
+                        <option value="high">High Price</option>
+                        <option value="low">Low Price</option>
+                        <option value="high_low">High/Low Price</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Time Filter</label>
+                    <select id="timeFilter">
+                        <option value="all" selected>All Day</option>
+                        <option value="morning">9:30-12:00</option>
+                        <option value="midday">11:00-14:00</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Max Trades Per Day</label>
+                    <select id="maxTradesPerDay">
+                        <option value="1">1 Trade</option>
+                        <option value="2" selected>2 Trades</option>
+                        <option value="3">3 Trades</option>
+                        <option value="999">Unlimited</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Stop Loss Management</label>
+                    <select id="stopLossCombo">
+                        <option value="basic" selected>Basic (Fixed Stop)</option>
+                        <option value="trail">Trailing Stop</option>
+                        <option value="cost">Move to Cost</option>
+                        <option value="trail_cost">Trail + Move Cost</option>
+                        <option value="behind2">Stop Behind 2 Candles</option>
+                        <option value="book50">Book 50% Profit</option>
+                        <option value="trail_book50">Trail + Book 50%</option>
+                        <option value="cost_book50">Cost + Book 50%</option>
+                    </select>
+                </div>
+                <div class="control-group" id="trailingStopPointsGroup" style="display: none;">
+                    <label>Trailing Stop Distance (points)</label>
+                    <select id="trailingStopPoints">
+                        <option value="10">10</option>
+                        <option value="15" selected>15</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30">30</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Fixed Parameters (Check to lock during optimization)</label>
+                    <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12px;">
+                        <label><input type="checkbox" id="fixOrbPeriod"> Fix ORB Period</label>
+                        <label><input type="checkbox" id="fixStopType"> Fix Stop Type</label>
+                        <label><input type="checkbox" id="fixStopPoints"> Fix Stop Points</label>
+                        <label><input type="checkbox" id="fixTargetPoints"> Fix Target Points</label>
+                        <label><input type="checkbox" id="fixEntryDelay"> Fix Entry Delay</label>
+                        <label><input type="checkbox" id="fixBreakoutType"> Fix Breakout Type</label>
+                        <label><input type="checkbox" id="fixEntryPriceType"> Fix Entry Price Type</label>
+                        <label><input type="checkbox" id="fixStopLossCombo"> Fix Stop Loss Combo</label>
+                        <label><input type="checkbox" id="fixTrailingStopPoints"> Fix Trailing Stop Points</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-group">
+            <button class="btn btn-primary" id="runBacktestBtn" disabled>🚀 Run Backtest</button>
+            <button class="btn btn-success" id="runOptimizationBtn" disabled>⚡ Run Optimization</button>
+            <button class="btn btn-warning" id="runTestsBtn" disabled>🧪 Run All Tests</button>
+            <button class="btn btn-info" id="showTradeDetailsBtn" disabled>📋 Show Trade Details</button>
+            <button class="btn btn-danger" id="resetBtn">🔄 Reset All</button>
+        </div>
+        
+        <!-- Optimization Options -->
+        <div style="text-align: center; margin: 15px 0;">
+            <label style="font-weight: 600; margin-right: 10px;">
+                <input type="checkbox" id="reverseOptimization" style="margin-right: 5px;">
+                Find Worst Strategies (Most Negative Points)
+            </label>
+            <label style="font-weight: 600; margin-left: 20px; color: #e74c3c;">
+                <input type="checkbox" id="reverseTrades" style="margin-right: 5px;">
+                Reverse Trades (Flip Direction & Swap TP/SL)
+            </label>
+        </div>
+
+        <!-- Optimization Statistics -->
+        <div id="optimizationStats" class="panel" style="display: none; background: #f0f4f8;">
+            <h3>📊 Optimization Statistics</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Strategies Tested</div>
+                    <div id="strategiesTested" style="font-size: 24px; font-weight: bold; color: #2d3748;">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Shown (100+ trades)</div>
+                    <div id="strategiesShown" style="font-size: 24px; font-weight: bold; color: #2d3748;">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Profitable</div>
+                    <div id="profitableCount" style="font-size: 24px; font-weight: bold; color: #27ae60;">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Best Pts/Day</div>
+                    <div id="bestDaily" style="font-size: 24px; font-weight: bold; color: #1e3c72;">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar for Optimization -->
+        <div id="progressContainer" style="display: none; margin: 20px 0;">
+            <div style="background: #e0e0e0; border-radius: 10px; overflow: hidden;">
+                <div id="progressBar" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%); 
+                     height: 30px; width: 0%; transition: width 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <span id="progressText" style="color: white; font-weight: bold;">0%</span>
+                </div>
+            </div>
+            <div id="progressStatus" style="text-align: center; margin-top: 10px; font-weight: 600;"></div>
+        </div>
+
+        <!-- Metrics Display -->
+        <div class="metrics-grid">
+            <div class="metric primary">
+                <div class="metric-label">Net Points</div>
+                <div class="metric-value" id="netPoints">0</div>
+                <div class="metric-sub" id="netDollars">$0</div>
+            </div>
+            <div class="metric primary">
+                <div class="metric-label">Points/Day</div>
+                <div class="metric-value" id="dailyPoints">0</div>
+                <div class="metric-sub" id="dailyDollars">$0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Win Rate</div>
+                <div class="metric-value" id="winRate">0%</div>
+                <div class="metric-sub" id="winLoss">W:0 L:0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Avg Win</div>
+                <div class="metric-value" id="avgWin">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Avg Loss</div>
+                <div class="metric-value" id="avgLoss">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Max DD</div>
+                <div class="metric-value" id="maxDD">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Profit Factor</div>
+                <div class="metric-value" id="profitFactor">0.00</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Sharpe</div>
+                <div class="metric-value" id="sharpe">0.00</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Trades</div>
+                <div class="metric-value" id="totalTrades">0</div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-container">
+            <h3>Equity Curve</h3>
+            <canvas id="equityChart"></canvas>
+        </div>
+
+        <!-- Debug Info -->
+        <div id="debugInfo" class="debug-info" style="display: none;"></div>
+
+        <!-- Results Table -->
+        <div class="panel">
+            <h3 id="resultsTableTitle">Optimization Results (100+ Trades Only)</h3>
+            <div class="results-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>ORB</th>
+                            <th>Stop Type</th>
+                            <th>Stop</th>
+                            <th>Target</th>
+                            <th>Delay</th>
+                            <th>Time</th>
+                            <th>Range</th>
+                            <th>Points</th>
+                            <th>Daily</th>
+                            <th>Win%</th>
+                            <th>Avg W</th>
+                            <th>Avg L</th>
+                            <th>PF</th>
+                            <th>DD</th>
+                            <th>Trades</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load JavaScript files -->
+    <script src="trading-engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
